@@ -1,0 +1,32 @@
+{
+  "name": "two-player-mini-games",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Two-player mini games platform MVP.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f mysql redis",
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "db:up": "docker compose up -d mysql redis",
+    "dev": "concurrently \"npm:dev -w apps/api\" \"npm:dev -w apps/web\"",
+    "prod:build": "DOCKER_BUILDKIT=0 COMPOSE_DOCKER_CLI_BUILD=0 docker compose --env-file .env.production -f docker-compose.prod.yml build",
+    "prod:config": "docker compose --env-file .env.production -f docker-compose.prod.yml config",
+    "prod:down": "docker compose --env-file .env.production -f docker-compose.prod.yml down",
+    "prod:logs": "docker compose --env-file .env.production -f docker-compose.prod.yml logs -f",
+    "prod:smoke": "node scripts/smoke-prod.mjs",
+    "prod:up": "DOCKER_BUILDKIT=0 COMPOSE_DOCKER_CLI_BUILD=0 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "test": "npm run test -w apps/api",
+    "verify": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

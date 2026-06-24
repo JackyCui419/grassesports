@@ -1,0 +1,9 @@
+{
+  "name": "草地电竞小游戏",
+  "short_name": "草地电竞",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050109",
+  "theme_color": "#050109",
+  "icons": []
+}

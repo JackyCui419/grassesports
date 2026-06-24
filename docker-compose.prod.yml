@@ -1,0 +1,122 @@
+name: grass-mini-games-prod
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-grass_games}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-grass-app-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-grass-root-password}
+      MYSQL_USER: ${MYSQL_USER:-grass_app}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"
+        ]
+      interval: 10s
+      retries: 10
+      start_period: 20s
+      timeout: 5s
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 10
+      start_period: 5s
+      timeout: 5s
+    volumes:
+      - redis-data:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      HOST: 0.0.0.0
+      PORT: 3000
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-grass_games}
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-grass-app-password}
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER:-grass_app}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      USER_STORE: mysql
+      FRIEND_STORE: mysql
+      STATS_STORE: mysql
+      SESSION_STORE: redis
+      CHAT_STORE: redis
+      ROOM_STORE: redis
+      RPS_MATCH_STORE: redis
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-604800}
+      CHAT_TTL_SECONDS: ${CHAT_TTL_SECONDS:-86400}
+      ROOM_TTL_SECONDS: ${ROOM_TTL_SECONDS:-1200}
+      ROOM_INVITE_TTL_SECONDS: ${ROOM_INVITE_TTL_SECONDS:-180}
+      ROOM_OPPONENT_WAIT_TTL_SECONDS: ${ROOM_OPPONENT_WAIT_TTL_SECONDS:-300}
+      RPS_MATCH_TTL_SECONDS: ${RPS_MATCH_TTL_SECONDS:-1200}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health').then((res)=>process.exit(res.ok?0:1)).catch(()=>process.exit(1))\""
+        ]
+      interval: 10s
+      retries: 10
+      start_period: 20s
+      timeout: 5s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      interval: 10s
+      retries: 10
+      start_period: 5s
+      timeout: 5s
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      PRIMARY_DOMAIN: ${PRIMARY_DOMAIN:-grassesports.site}
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-config:
+  caddy-data:
+  mysql-data:
+  redis-data:

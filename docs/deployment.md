@@ -1,0 +1,105 @@
+# 草地电竞小游戏生产部署手册
+
+## 部署目标
+
+MVP 生产形态采用单机 Docker Compose：
+
+- `web`：Nginx 托管 Vue PWA 静态文件，并反向代理 `/api` 和 `/api/ws`。
+- `caddy`：对外监听 80 / 443，自动申请 HTTPS 证书，并代理到 `web`。
+- `api`：Node.js 单体服务，承载 REST API、WebSocket 和启动前 MySQL migration。
+- `mysql`：保存用户、好友关系、房间结算记录和用户聚合战绩。
+- `redis`：保存 session、聊天 24 小时缓存、活跃房间、房间码和 RPS 实时状态。
+
+## 首次上线步骤
+
+1. 准备服务器，安装 Docker 和 Docker Compose。
+2. 在项目根目录复制环境变量文件：
+
+```bash
+cp .env.production.example .env.production
+```
+
+3. 修改 `.env.production`：
+
+- `CORS_ORIGIN` 改为正式访问地址，例如 `https://games.example.com`。
+- `PRIMARY_DOMAIN` 改为正式域名，例如 `games.example.com`。
+- `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 改为两组不同的强密码。
+
+4. 构建并启动：
+
+```bash
+npm run prod:up
+```
+
+当前脚本会关闭 Docker BuildKit，以规避本机 Docker Desktop 偶发的 BuildKit gRPC session 异常。
+
+5. 查看启动日志：
+
+```bash
+npm run prod:logs
+```
+
+6. 检查健康状态：
+
+```bash
+curl https://grassesports.site/api/health
+curl https://grassesports.site/api/health/dependencies
+```
+
+## 数据库迁移
+
+`api` 容器启动时会先执行：
+
+```bash
+npm run db:migrate:prod -w apps/api
+```
+
+当前迁移包含：
+
+- `001_users`
+- `002_friend_requests`
+- `003_friendships`
+- `004_match_records`
+- `005_user_game_stats`
+
+迁移记录保存在 MySQL `schema_migrations` 表中，重复启动不会重复执行已应用迁移。
+
+## 更新发布步骤
+
+1. 拉取新代码或替换项目文件。
+2. 执行本地校验：
+
+```bash
+npm run verify
+```
+
+3. 重新构建并启动：
+
+```bash
+npm run prod:up
+```
+
+4. 运行生产冒烟：
+
+```bash
+npm run prod:smoke
+```
+
+也可以对正式域名执行：
+
+```bash
+SMOKE_BASE_URL=https://games.example.com npm run prod:smoke
+```
+
+## 回滚方式
+
+- 如果新镜像启动失败，先查看 `npm run prod:logs`。
+- 若需要退回上一版代码，切回上一版项目文件后再次执行 `npm run prod:up`。
+- MySQL 和 Redis 数据默认保存在 Docker volume：`mysql-data`、`redis-data`，执行 `prod:down` 不会删除数据卷。
+- 只有明确要清空数据时，才手动删除对应 volume。
+
+## 当前限制
+
+- 已接入 Caddy 自动 HTTPS；域名 A 记录必须先指向服务器公网 IP，且服务器安全组必须放行 80 / 443。
+- WebSocket 连接状态仍在 API 进程内，横向多实例需要后续补 Redis Pub/Sub 和连接路由。
+- 聊天消息按 MVP 规则 24 小时过期，不做长期消息归档。
