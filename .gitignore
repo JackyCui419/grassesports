@@ -9,3 +9,6 @@ dist/
 coverage/
 npm-debug.log*
 *.tsbuildinfo
+backups/
+*.rdb
+*.tar.gz

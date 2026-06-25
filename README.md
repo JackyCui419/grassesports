@@ -36,6 +36,8 @@ npm run verify
 生产部署文档见：
 
 - `docs/deployment.md`
+- `docs/launch-acceptance.md`
+- `docs/backup-and-restore.md`
 
 生产环境变量请从 `.env.production.example` 复制生成 `.env.production`，不要提交真实密钥和密码。
 
@@ -51,4 +53,4 @@ SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke
 - `lightweight-architecture-draft.md`
 - `project-status.md`
 
-这三份文档是后续迭代的项目上下文，每次功能推进时需要同步更新。
+这三份文档是后续迭代的核心项目上下文，每次功能推进时需要同步更新；`docs/` 下的部署、验收、备份文档用于支撑上线和运维。

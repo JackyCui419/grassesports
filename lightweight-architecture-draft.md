@@ -4,9 +4,9 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 当前版本 | v0.32 |
+| 当前版本 | v0.33 |
 | 最近更新 | 2026-06-25 |
-| 当前工程阶段 | 已完成 Slice 29：备案审核模式入口 |
+| 当前工程阶段 | 已完成 Slice 30：上线验收与备份恢复预案 |
 
 ## 1. 架构目标
 
@@ -96,6 +96,7 @@ MVP 第一个代码切片允许先使用内存存储适配器跑通前后端链�
 | Slice 27：正式域名 HTTPS 部署与冒烟 | 已完成 | 生产入口新增 Caddy，监听 80 / 443 并反代内部 `web:80`；`grassesports.site` 和 `www.grassesports.site` 均已签发 Let's Encrypt 证书；HTTP 自动跳转 HTTPS，`www` 自动跳转主域名；公网 HTTPS `prod:smoke` 已验证注册、房间、WebSocket 对战和 MySQL 战绩链路。 |
 | Slice 28：移动网络 WSS 问题定位与临时 IP 通道 | 已完成 | 线上排查发现未备案域名在大陆公网访问 HTTPS / WSS 时出现连接重置；服务器内部 HTTPS 访问稳定，公网 HTTP IP 入口稳定；Caddy 新增 `http://123.207.77.114` 临时入口并反代到 `web:80`，用于未备案期间移动端通过 `ws://` 验证实时对战；公网 HTTP IP `prod:smoke` 已通过。 |
 | Slice 29：备案审核模式入口 | 已完成 | Caddy 将域名入口路由到 `/srv/review` 静态审核页，显示“草地互动演示 / 网站正在建设中”；IP HTTP 入口继续反代 `web:80` 提供完整 MVP；公网域名访问当前被腾讯云 / DNSPod 备案阻断页拦截，服务器内部 Host 路由和 HTTPS 路由已验证审核页可用；IP HTTP `prod:smoke` 已通过。 |
+| Slice 30：上线验收与备份恢复预案 | 已完成 | 新增上线验收、备份恢复和域名模式切换运维文档；`npm run prod:backup` 可在服务器生成包含 MySQL、Redis、生产环境变量和 Compose 状态的备份包；`npm run prod:domain:review` / `npm run prod:domain:app` 可切换备案审核页和完整应用入口。 |
 
 ## 4. 部署形态
 
@@ -263,6 +264,8 @@ server/
 - `npm run prod:smoke` 会穿透 Nginx / Caddy 执行真实 HTTP(S) / WebSocket 冒烟，覆盖注册、创建房、加入房、RPS 出拳结算和战绩读取。
 - 当前公网正式入口设计为 `https://grassesports.site`；备案审核期间，域名入口由 Caddy 路由到静态审核页，完整应用只通过 `http://123.207.77.114` 临时入口访问；服务器路径为 `/opt/grass-mini-games`。
 - 由于服务器位于中国大陆地域，未完成 ICP 备案前域名 HTTP 可能被腾讯云 / DNSPod 跳转到备案阻断页，HTTPS / WSS 可能被网络侧重置；当前保留 `http://123.207.77.114` 作为临时测试入口，移动端实时对战通过该入口使用 `ws://` 连接。
+- `npm run prod:domain:review` 会同步备案审核页并重启 Caddy；`npm run prod:domain:app` 会恢复域名完整应用入口。
+- `npm run prod:backup` 会在 `/opt/grass-mini-games/backups/` 下生成远端备份，包含 MySQL dump、Redis dump、`.env.production` 和 Compose 状态快照。
 - 正式域名入口由 Caddy 承载，Caddy 使用持久卷保存证书和自动续期状态。
 - 服务器为 amd64 架构；从 Apple Silicon 本机传镜像时必须使用 `docker save --platform linux/amd64 ...`，避免远端 `exec format error`。
 - 服务器已新增 `/swapfile` 2GB swap，用于缓解 2GB 内存机器构建 Docker 镜像时的内存压力。

@@ -6,7 +6,7 @@
 | --- | --- |
 | 产品名称 | 草地电竞小游戏 |
 | 文档类型 | PRD |
-| 当前版本 | v0.37 |
+| 当前版本 | v0.38 |
 | 创建日期 | 2026-06-22 |
 | 最近更新 | 2026-06-25 |
 | 目标形态 | Web 优先，后续可扩展为 App / PWA |
@@ -1119,7 +1119,7 @@ MVP 阶段只做石头剪刀布，只记录整场胜、负，不记录总平局�
 
 ## 17. 当前实现切片
 
-截至 2026-06-25，已完成到端到端开发 Slice 29：
+截至 2026-06-25，已完成到端到端开发 Slice 30：
 
 | 切片 | 状态 | 覆盖范围 |
 | --- | --- | --- |
@@ -1154,5 +1154,6 @@ MVP 阶段只做石头剪刀布，只记录整场胜、负，不记录总平局�
 | Slice 27：正式域名 HTTPS 部署与冒烟 | 已完成 | 域名 `grassesports.site` 和 `www.grassesports.site` 已解析到 `123.207.77.114`；生产入口改为 Caddy，自动签发 Let's Encrypt 证书；`http://grassesports.site` 自动跳转 `https://grassesports.site`，`https://www.grassesports.site` 自动跳转主域名；已用 `SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke` 完成公网 HTTPS 注册、创建房间、加入房间、WebSocket RPS 对战、MySQL 结算和战绩读取 |
 | Slice 28：移动网络 WSS 问题定位与临时 IP 通道 | 已完成 | 发现大陆移动网络访问未备案域名 HTTPS / WSS 存在连接重置；服务器内部访问 HTTPS 稳定，公网 HTTP IP 访问稳定，判断问题位于域名备案 / 云厂商边缘网络层而非业务代码；新增 `http://123.207.77.114` 临时 HTTP IP 入口，避免跳转 HTTPS，用于未备案期间移动端真机测试；已用 `SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke` 验证 REST、`ws://` 实时对战、结算和战绩读取 |
 | Slice 29：备案审核模式入口 | 已完成 | 备案申请已提交；Caddy 将 `grassesports.site` 和 `www.grassesports.site` 的域名入口切换为“草地互动演示 / 网站正在建设中”静态审核页，避免备案期间暴露完整小游戏和聊天功能；`http://123.207.77.114` 继续反代完整 MVP 应用用于自测；公网域名 HTTP 当前会被腾讯云 / DNSPod 重定向到备案阻断页，服务器内部 Host 路由已验证可返回审核页，IP 入口 `prod:smoke` 已通过 |
+| Slice 30：上线验收与备份恢复预案 | 已完成 | 新增 `docs/launch-acceptance.md` 上线验收清单，覆盖备案期间、备案通过后、核心功能和阻断项；新增 `docs/backup-and-restore.md`，说明 MySQL、Redis、生产环境变量和 Compose 状态的备份 / 恢复方式；新增 `npm run prod:backup` 生产备份脚本，并已在服务器生成备份包；新增 `npm run prod:domain:review` 和 `npm run prod:domain:app`，可在备案审核页和完整应用入口之间切换 |
 
-当前实现仍不包含聊天历史长期存储、双方确认的完整同房复战状态机、邀请接受状态追踪、Redis Pub/Sub 跨进程广播、多实例 WebSocket 状态同步、自动化备份、告警监控、ICP备案完成后的正式 HTTPS/WSS 稳定访问恢复、备案号展示和真实用户试用反馈闭环。这些能力将按后续切片继续实现。
+当前实现仍不包含聊天历史长期存储、双方确认的完整同房复战状态机、邀请接受状态追踪、Redis Pub/Sub 跨进程广播、多实例 WebSocket 状态同步、自动化定时备份、告警监控、ICP备案完成后的正式 HTTPS/WSS 稳定访问恢复、备案号展示和真实用户试用反馈闭环。这些能力将按后续切片继续实现。

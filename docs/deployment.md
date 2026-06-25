@@ -89,19 +89,25 @@ npm run db:migrate:prod -w apps/api
 ## 更新发布步骤
 
 1. 拉取新代码或替换项目文件。
-2. 执行本地校验：
+2. 发布前创建一次生产备份：
+
+```bash
+npm run prod:backup
+```
+
+3. 执行本地校验：
 
 ```bash
 npm run verify
 ```
 
-3. 重新构建并启动：
+4. 重新构建并启动：
 
 ```bash
 npm run prod:up
 ```
 
-4. 运行生产冒烟：
+5. 运行生产冒烟：
 
 ```bash
 npm run prod:smoke
@@ -112,6 +118,36 @@ npm run prod:smoke
 ```bash
 SMOKE_BASE_URL=https://games.example.com npm run prod:smoke
 ```
+
+## 域名模式切换
+
+备案审核期间保持 review 模式，域名入口只展示静态审核页：
+
+```bash
+npm run prod:domain:review
+```
+
+备案通过后切回完整应用入口：
+
+```bash
+npm run prod:domain:app
+SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke
+```
+
+两套入口模板分别在：
+
+- `deploy/caddy/Caddyfile.review`
+- `deploy/caddy/Caddyfile.app`
+
+## 备份与验收
+
+上线验收清单见：
+
+- `docs/launch-acceptance.md`
+
+备份和恢复预案见：
+
+- `docs/backup-and-restore.md`
 
 ## 回滚方式
 
