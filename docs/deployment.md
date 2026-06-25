@@ -23,6 +23,7 @@ cp .env.production.example .env.production
 
 - `CORS_ORIGIN` 改为正式访问地址，例如 `https://games.example.com`。
 - `PRIMARY_DOMAIN` 改为正式域名，例如 `games.example.com`。
+- `SERVER_IPV4` 改为服务器公网 IPv4，用于未备案期间的临时 HTTP IP 测试入口。
 - `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 改为两组不同的强密码。
 
 4. 构建并启动：
@@ -45,6 +46,15 @@ npm run prod:logs
 curl https://grassesports.site/api/health
 curl https://grassesports.site/api/health/dependencies
 ```
+
+未完成 ICP 备案前，如果大陆网络访问正式域名 HTTPS / WSS 出现连接重置，可以临时使用 HTTP IP 入口验证功能：
+
+```bash
+curl http://123.207.77.114/api/health
+SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke
+```
+
+该入口只作为临时测试通道，正式公开访问仍建议完成备案，或迁移到非大陆服务器。
 
 ## 数据库迁移
 
@@ -101,5 +111,6 @@ SMOKE_BASE_URL=https://games.example.com npm run prod:smoke
 ## 当前限制
 
 - 已接入 Caddy 自动 HTTPS；域名 A 记录必须先指向服务器公网 IP，且服务器安全组必须放行 80 / 443。
+- 当前服务器在中国大陆地域，未备案域名访问 HTTPS / WSS 可能被网络侧重置；短期可使用 HTTP IP 入口测试，长期需要 ICP 备案或迁移到非大陆地域。
 - WebSocket 连接状态仍在 API 进程内，横向多实例需要后续补 Redis Pub/Sub 和连接路由。
 - 聊天消息按 MVP 规则 24 小时过期，不做长期消息归档。

@@ -6,8 +6,8 @@
 | --- | --- |
 | 项目名称 | 草地电竞小游戏 |
 | 当前阶段 | MVP 开发阶段 |
-| 当前状态 | Slice 27 已完成：正式域名 HTTPS 已上线并通过冒烟 |
-| 最近更新 | 2026-06-24 |
+| 当前状态 | Slice 28 已完成：移动网络 WSS 问题定位与临时 IP 通道已上线 |
+| 最近更新 | 2026-06-25 |
 | 主要文档 | two-player-mini-games-prd.md / lightweight-architecture-draft.md |
 
 ## 2. 当前阶段判断
@@ -18,7 +18,7 @@
 需求收敛 -> 产品设计 -> 技术架构草案 -> MVP 开发
 ```
 
-当前已经完成了 MVP 的产品范围定义、轻量化架构设计、基础大厅链路、注册 / 登录链路、主界面方案 A 重设计、创建房间端到端切片、加入房间 + 房间等待区切片、石头剪刀布 WebSocket 对战切片、战绩系统 MVP、轻量后台管理入口 MVP、好友系统 MVP、好友间文本聊天 MVP、Profile 个人页 MVP、对战结束后的房间体验补齐、好友邀请链路补齐、聊天实时推送 MVP、可点击邀请卡片 / 一键入房切片、持久化适配器准备、MySQL / Redis 运行配置与健康检查切片、Redis session store 适配器切片、Redis 聊天 24 小时缓存适配器切片、Redis 活跃房间 / 房间码适配器切片、RPS 实时状态 Redis 适配器切片、MySQL 用户 / Profile / 登录持久化适配器切片、MySQL 好友关系持久化适配器切片、MySQL 战绩持久化适配器切片、生产部署配置与上线手册切片、本地生产 Compose 试运行和冒烟验证切片、公网 IP HTTP 部署切片，以及正式域名 HTTPS 部署切片。当前正式地址 `https://grassesports.site` 已可访问并通过冒烟；下一步建议进入小范围真实用户试用和上线验收。
+当前已经完成了 MVP 的产品范围定义、轻量化架构设计、基础大厅链路、注册 / 登录链路、主界面方案 A 重设计、创建房间端到端切片、加入房间 + 房间等待区切片、石头剪刀布 WebSocket 对战切片、战绩系统 MVP、轻量后台管理入口 MVP、好友系统 MVP、好友间文本聊天 MVP、Profile 个人页 MVP、对战结束后的房间体验补齐、好友邀请链路补齐、聊天实时推送 MVP、可点击邀请卡片 / 一键入房切片、持久化适配器准备、MySQL / Redis 运行配置与健康检查切片、Redis session store 适配器切片、Redis 聊天 24 小时缓存适配器切片、Redis 活跃房间 / 房间码适配器切片、RPS 实时状态 Redis 适配器切片、MySQL 用户 / Profile / 登录持久化适配器切片、MySQL 好友关系持久化适配器切片、MySQL 战绩持久化适配器切片、生产部署配置与上线手册切片、本地生产 Compose 试运行和冒烟验证切片、公网 IP HTTP 部署切片、正式域名 HTTPS 部署切片，以及移动网络 WSS 问题定位与临时 IP 通道切片。当前正式域名 HTTPS 在大陆移动网络下存在连接重置风险；临时测试入口 `http://123.207.77.114` 已可访问并通过实时对战冒烟。下一步建议完成备案或迁移非大陆服务器，再恢复正式 HTTPS/WSS 小范围试用。
 
 ## 3. 阶段路线图
 
@@ -34,9 +34,9 @@
 | 7. 页面原型 / 交互细化 | 进行中 | 登录页、方案 A 主界面、创建房间面板、房间等待区、石头剪刀布对战面板、整场结束战绩展示和结束态操作、轻量管理控制台、好友页、聊天页、好友邀请入口、聊天实时提示、邀请卡片、Profile 页已落地，后续继续细化持久化后的状态恢复体验。 |
 | 8. 接口和数据表细化 | 进行中 | 健康检查、依赖健康检查、游戏列表、官方头像、注册、登录、/me、更新 Profile、创建房间、公开房间列表、加入房间、房间码加入、退出房间、WebSocket 出拳对战、聊天 WebSocket 推送、我的战绩、管理概览、好友搜索、好友申请、接受好友、好友列表、好友间消息发送、游戏邀请卡片发送和会话拉取已实现；已新增 storage adapter 合同分层、MySQL / Redis 基础设施配置、Redis session store 适配器、Redis 聊天 24 小时缓存适配器、Redis 活跃房间 / 房间码适配器、RPS 实时状态 Redis 适配器、MySQL 用户持久化适配器、MySQL 好友关系持久化适配器、MySQL 战绩持久化适配器、生产部署配置和生产冒烟脚本，后续继续完善状态恢复、多实例能力和正式公网部署细节。 |
 | 9. 项目脚手架搭建 | 已完成 | 已创建前端 Vue 项目和后端 Node.js 模块化单体。 |
-| 10. MVP 开发 | 进行中 | Slice 1、Slice 2、Slice 2.1、Slice 3、Slice 4、Slice 5、Slice 6、Slice 7、Slice 8、Slice 9、Slice 10、Slice 11、Slice 12、Slice 13、Slice 14、Slice 15、Slice 16、Slice 17、Slice 18、Slice 19、Slice 20、Slice 21、Slice 22、Slice 23、Slice 24、Slice 25、Slice 26 和 Slice 27 已完成，下一步进入小范围真实用户试用和上线验收。 |
+| 10. MVP 开发 | 进行中 | Slice 1、Slice 2、Slice 2.1、Slice 3、Slice 4、Slice 5、Slice 6、Slice 7、Slice 8、Slice 9、Slice 10、Slice 11、Slice 12、Slice 13、Slice 14、Slice 15、Slice 16、Slice 17、Slice 18、Slice 19、Slice 20、Slice 21、Slice 22、Slice 23、Slice 24、Slice 25、Slice 26、Slice 27 和 Slice 28 已完成，下一步处理备案 / 非大陆部署选择，再进入小范围真实用户试用和上线验收。 |
 | 11. 联调测试 | 未开始 | 前后端联调、WebSocket 对战测试、断线退出测试。 |
-| 12. 部署上线 | 进行中 | 生产 Compose 已在腾讯云服务器实际启动，正式域名 `https://grassesports.site` 可访问；`www` 自动跳转主域名，HTTP 自动跳转 HTTPS；MySQL、Redis、API、Web、Caddy 均运行正常；公网 `SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke` 已通过。 |
+| 12. 部署上线 | 进行中 | 生产 Compose 已在腾讯云服务器实际启动；MySQL、Redis、API、Web、Caddy 均运行正常；正式域名已配置 HTTPS，但大陆移动网络访问未备案域名 HTTPS / WSS 会出现连接重置；当前临时入口 `http://123.207.77.114` 已通过公网 `SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke`，可用于移动端真机测试。 |
 
 ## 4. 已完成内容
 
@@ -150,18 +150,18 @@
 
 建议下一步按这个顺序推进：
 
-1. 小范围邀请 1-2 个真实好友试用 `https://grassesports.site`。
-2. 重点记录注册登录、加好友、聊天邀请、建房入房、断线判负、整场结算和战绩刷新问题。
-3. 补一份上线验收清单，明确哪些问题必须在公开分享前修复。
-4. 设计最小备份策略：MySQL 数据卷备份、`.env.production` 安全备份、Caddy 证书卷保留。
-5. 准备下一轮产品迭代：优先修复真实试用问题，再讨论新增小游戏规则。
+1. 短期用 `http://123.207.77.114` 进行移动端真机测试，重点验证实时对战连接。
+2. 决策正式公网方案：继续腾讯云大陆服务器则需要 ICP 备案；若希望快速免备案公开访问，则迁移到香港 / 新加坡等非大陆地域。
+3. 完成正式 HTTPS / WSS 稳定访问后，再小范围邀请 1-2 个真实好友试用。
+4. 补一份上线验收清单，明确哪些问题必须在公开分享前修复。
+5. 设计最小备份策略：MySQL 数据卷备份、`.env.production` 安全备份、Caddy 证书卷保留。
 
 ## 9. 当前工作指针
 
 当前应该进入的下一步：
 
 ```text
-端到端切片 28：小范围真实用户试用 / 上线验收
+端到端切片 29：备案 / 非大陆部署决策与正式 HTTPS/WSS 稳定化
 ```
 
 优先细化页面：
@@ -210,3 +210,4 @@
 | 2026-06-24 | 完成 Slice 25：启动本机生产 Compose 栈，MySQL / Redis / API / Web 均 healthy；新增 `scripts/smoke-prod.mjs` 和 `npm run prod:smoke`，并穿透 Nginx 验证注册、创建房间、加入房间、WebSocket RPS 对战、MySQL 战绩写入和战绩读取。 |
 | 2026-06-24 | 完成 Slice 26：腾讯云服务器 `123.207.77.114` 已接入 SSH，补 2GB swap，部署项目到 `/opt/grass-mini-games`，启动生产 Compose；公网 HTTP 地址通过健康检查和 `prod:smoke`，MySQL 迁移与战绩写入已验证。 |
 | 2026-06-24 | 完成 Slice 27：域名 `grassesports.site` 和 `www.grassesports.site` 已解析到服务器；生产入口新增 Caddy 并签发 HTTPS 证书；HTTP 自动跳转 HTTPS，`www` 自动跳转主域名；公网 HTTPS 健康检查和 `prod:smoke` 已通过。 |
+| 2026-06-25 | 完成 Slice 28：定位移动网络无法连接实时对战的根因是未备案域名 HTTPS / WSS 在大陆网络下被连接重置；新增 `http://123.207.77.114` 临时 HTTP IP 入口，公网 HTTP IP 冒烟已通过，可用于移动端真机测试。 |

@@ -104,6 +104,7 @@ services:
     restart: unless-stopped
     environment:
       PRIMARY_DOMAIN: ${PRIMARY_DOMAIN:-grassesports.site}
+      SERVER_IPV4: ${SERVER_IPV4:-123.207.77.114}
     depends_on:
       web:
         condition: service_healthy

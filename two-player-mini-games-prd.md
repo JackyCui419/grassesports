@@ -6,9 +6,9 @@
 | --- | --- |
 | 产品名称 | 草地电竞小游戏 |
 | 文档类型 | PRD |
-| 当前版本 | v0.35 |
+| 当前版本 | v0.36 |
 | 创建日期 | 2026-06-22 |
-| 最近更新 | 2026-06-24 |
+| 最近更新 | 2026-06-25 |
 | 目标形态 | Web 优先，后续可扩展为 App / PWA |
 | 负责人 | 待补充 |
 
@@ -1119,7 +1119,7 @@ MVP 阶段只做石头剪刀布，只记录整场胜、负，不记录总平局�
 
 ## 17. 当前实现切片
 
-截至 2026-06-24，已完成到端到端开发 Slice 27：
+截至 2026-06-25，已完成到端到端开发 Slice 28：
 
 | 切片 | 状态 | 覆盖范围 |
 | --- | --- | --- |
@@ -1152,5 +1152,6 @@ MVP 阶段只做石头剪刀布，只记录整场胜、负，不记录总平局�
 | Slice 25：部署前冒烟验证与本地生产 Compose 试运行 | 已完成 | Docker Desktop 已启动，生产 Compose 栈已在本机跑通；Web 暴露在 `http://127.0.0.1:8080`，MySQL / Redis / API / Web 容器均为 healthy；新增 `scripts/smoke-prod.mjs` 和 `npm run prod:smoke`，已穿透 Nginx 完成注册、创建房间、加入房间、WebSocket RPS 对战、结算写入 MySQL 和战绩读取冒烟 |
 | Slice 26：公网 IP HTTP 部署与冒烟 | 已完成 | 腾讯云轻量服务器 `123.207.77.114` 已通过 SSH 接入；已补 2GB swap、同步项目到 `/opt/grass-mini-games`、生成远端 `.env.production` 并启动生产 Compose；公网地址 `http://123.207.77.114` 可访问，MySQL / Redis / API / Web 容器 healthy；已用 `SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke` 穿透公网完成注册、创建房间、加入房间、WebSocket RPS 对战、MySQL 结算和战绩读取 |
 | Slice 27：正式域名 HTTPS 部署与冒烟 | 已完成 | 域名 `grassesports.site` 和 `www.grassesports.site` 已解析到 `123.207.77.114`；生产入口改为 Caddy，自动签发 Let's Encrypt 证书；`http://grassesports.site` 自动跳转 `https://grassesports.site`，`https://www.grassesports.site` 自动跳转主域名；已用 `SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke` 完成公网 HTTPS 注册、创建房间、加入房间、WebSocket RPS 对战、MySQL 结算和战绩读取 |
+| Slice 28：移动网络 WSS 问题定位与临时 IP 通道 | 已完成 | 发现大陆移动网络访问未备案域名 HTTPS / WSS 存在连接重置；服务器内部访问 HTTPS 稳定，公网 HTTP IP 访问稳定，判断问题位于域名备案 / 云厂商边缘网络层而非业务代码；新增 `http://123.207.77.114` 临时 HTTP IP 入口，避免跳转 HTTPS，用于未备案期间移动端真机测试；已用 `SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke` 验证 REST、`ws://` 实时对战、结算和战绩读取 |
 
-当前实现仍不包含聊天历史长期存储、双方确认的完整同房复战状态机、邀请接受状态追踪、Redis Pub/Sub 跨进程广播、多实例 WebSocket 状态同步、自动化备份、告警监控和真实用户试用反馈闭环。这些能力将按后续切片继续实现。
+当前实现仍不包含聊天历史长期存储、双方确认的完整同房复战状态机、邀请接受状态追踪、Redis Pub/Sub 跨进程广播、多实例 WebSocket 状态同步、自动化备份、告警监控、ICP备案完成后的正式 HTTPS/WSS 稳定访问验证和真实用户试用反馈闭环。这些能力将按后续切片继续实现。

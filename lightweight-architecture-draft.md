@@ -4,9 +4,9 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 当前版本 | v0.30 |
-| 最近更新 | 2026-06-24 |
-| 当前工程阶段 | 已完成 Slice 27：正式域名 HTTPS 部署与冒烟 |
+| 当前版本 | v0.31 |
+| 最近更新 | 2026-06-25 |
+| 当前工程阶段 | 已完成 Slice 28：移动网络 WSS 问题定位与临时 IP 通道 |
 
 ## 1. 架构目标
 
@@ -94,6 +94,7 @@ MVP 第一个代码切片允许先使用内存存储适配器跑通前后端链�
 | Slice 25：部署前冒烟验证与本地生产 Compose 试运行 | 已完成 | 本地 Docker 生产栈已启动并健康运行；`web` 通过 `8080` 暴露站点，`api`、`mysql`、`redis` 均通过健康检查；新增 `prod:smoke`，穿透 Nginx 验证注册、房间、WebSocket 对战、MySQL 结算和战绩读取。 |
 | Slice 26：公网 IP HTTP 部署与冒烟 | 已完成 | 腾讯云轻量服务器 `123.207.77.114` 已运行生产 Compose；服务目录为 `/opt/grass-mini-games`，HTTP 入口为 `http://123.207.77.114`；远端 MySQL / Redis / API / Web 均 healthy；公网 `prod:smoke` 已验证注册、房间、WebSocket 对战和 MySQL 战绩链路。 |
 | Slice 27：正式域名 HTTPS 部署与冒烟 | 已完成 | 生产入口新增 Caddy，监听 80 / 443 并反代内部 `web:80`；`grassesports.site` 和 `www.grassesports.site` 均已签发 Let's Encrypt 证书；HTTP 自动跳转 HTTPS，`www` 自动跳转主域名；公网 HTTPS `prod:smoke` 已验证注册、房间、WebSocket 对战和 MySQL 战绩链路。 |
+| Slice 28：移动网络 WSS 问题定位与临时 IP 通道 | 已完成 | 线上排查发现未备案域名在大陆公网访问 HTTPS / WSS 时出现连接重置；服务器内部 HTTPS 访问稳定，公网 HTTP IP 入口稳定；Caddy 新增 `http://123.207.77.114` 临时入口并反代到 `web:80`，用于未备案期间移动端通过 `ws://` 验证实时对战；公网 HTTP IP `prod:smoke` 已通过。 |
 
 ## 4. 部署形态
 
@@ -259,7 +260,8 @@ server/
 - API 容器启动命令为先执行 `npm run db:migrate:prod -w apps/api`，再执行 `npm run start -w apps/api`。
 - 本地生产试运行地址为 `http://127.0.0.1:8080`；正式域名部署通过 `PRIMARY_DOMAIN`、`CORS_ORIGIN` 和 `SMOKE_BASE_URL` 切换。
 - `npm run prod:smoke` 会穿透 Nginx / Caddy 执行真实 HTTP(S) / WebSocket 冒烟，覆盖注册、创建房、加入房、RPS 出拳结算和战绩读取。
-- 当前公网正式入口为 `https://grassesports.site`，`http://grassesports.site` 自动跳转 HTTPS，`https://www.grassesports.site` 自动跳转主域名；服务器路径为 `/opt/grass-mini-games`。
+- 当前公网正式入口设计为 `https://grassesports.site`，`http://grassesports.site` 自动跳转 HTTPS，`https://www.grassesports.site` 自动跳转主域名；服务器路径为 `/opt/grass-mini-games`。
+- 由于服务器位于中国大陆地域，未完成 ICP 备案前域名 HTTPS / WSS 可能被网络侧重置；当前保留 `http://123.207.77.114` 作为临时测试入口，移动端实时对战通过该入口使用 `ws://` 连接。
 - 正式域名入口由 Caddy 承载，Caddy 使用持久卷保存证书和自动续期状态。
 - 服务器为 amd64 架构；从 Apple Silicon 本机传镜像时必须使用 `docker save --platform linux/amd64 ...`，避免远端 `exec format error`。
 - 服务器已新增 `/swapfile` 2GB swap，用于缓解 2GB 内存机器构建 Docker 镜像时的内存压力。
