@@ -8,6 +8,7 @@ import type {
 } from "../types/auth";
 import type { ChatMessageSummary, FriendChatPayload } from "../types/chat";
 import type { FriendListPayload, FriendRequestSummary } from "../types/friends";
+import type { CreateFeedbackInput, TrialFeedback } from "../types/feedback";
 import type {
   CreateRoomInput,
   Game,
@@ -47,6 +48,10 @@ type FriendRequestResponse = {
 
 type ChatMessageResponse = {
   message: ChatMessageSummary;
+};
+
+type FeedbackResponse = {
+  feedback: TrialFeedback;
 };
 
 type MeResponse = {
@@ -241,5 +246,15 @@ export const apiClient = {
     });
 
     return payload.message;
+  },
+
+  async submitFeedback(token: string, input: CreateFeedbackInput): Promise<TrialFeedback> {
+    const payload = await requestJson<FeedbackResponse>("/feedback", {
+      body: input,
+      method: "POST",
+      token
+    });
+
+    return payload.feedback;
   }
 };

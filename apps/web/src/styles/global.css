@@ -35,6 +35,8 @@ body {
 }
 
 input,
+select,
+textarea,
 button,
 a {
   font: inherit;
@@ -58,7 +60,9 @@ button:disabled {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid rgba(105, 209, 125, 0.64);
   outline-offset: 3px;
 }
@@ -156,6 +160,12 @@ input:focus-visible {
 .session-chip button {
   min-height: 32px;
   padding: 0 10px;
+}
+
+.session-chip .chip-feedback {
+  border: 1px solid rgba(105, 209, 125, 0.24);
+  color: var(--text);
+  background: rgba(105, 209, 125, 0.08);
 }
 
 .notice,
@@ -315,6 +325,15 @@ legend {
 .form-error {
   margin: 0;
   padding: 10px 12px;
+}
+
+.form-success {
+  margin: 0;
+  border: 1px solid rgba(105, 209, 125, 0.38);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #c9f4d1;
+  background: rgba(105, 209, 125, 0.1);
 }
 
 .lobby-hero {
@@ -587,6 +606,86 @@ h1 {
   padding: 18px;
   background: rgba(8, 10, 9, 0.76);
   backdrop-filter: blur(10px);
+}
+
+.feedback-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 10, 9, 0.76);
+  backdrop-filter: blur(10px);
+}
+
+.feedback-panel {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(560px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px;
+  overflow: hidden;
+  background: rgba(16, 20, 18, 0.96);
+  box-shadow: var(--shadow);
+}
+
+.feedback-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--grass), var(--coin));
+}
+
+.feedback-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.feedback-header h2 {
+  margin: 6px 0 0;
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  line-height: 1;
+}
+
+.feedback-panel label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.feedback-panel input,
+.feedback-panel select,
+.feedback-panel textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text);
+  background: rgba(8, 10, 9, 0.78);
+}
+
+.feedback-panel select {
+  min-height: 46px;
+}
+
+.feedback-panel textarea {
+  min-height: 132px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .room-panel {
@@ -1075,7 +1174,7 @@ h1 {
 
 .admin-metrics {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
   gap: 10px;
 }
 
@@ -1170,6 +1269,67 @@ h1 {
 .admin-empty {
   padding: 18px;
   color: var(--muted);
+}
+
+.admin-feedback-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.feedback-list {
+  display: grid;
+  gap: 10px;
+}
+
+.feedback-item {
+  display: grid;
+  gap: 10px;
+  border: 1px solid rgba(238, 245, 239, 0.12);
+  border-radius: 8px;
+  padding: 14px;
+  background: rgba(8, 10, 9, 0.42);
+}
+
+.feedback-item-head,
+.feedback-item footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.feedback-item-head span {
+  border: 1px solid rgba(105, 209, 125, 0.28);
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: var(--grass);
+  background: rgba(105, 209, 125, 0.06);
+  font-family: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.feedback-item-head time,
+.feedback-item footer {
+  color: var(--muted);
+  font-family: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.feedback-item p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.feedback-item footer {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.feedback-item footer b {
+  color: var(--text);
 }
 
 .status-dot {
@@ -1908,6 +2068,20 @@ h1 {
 
   .message-bubble {
     width: 100%;
+  }
+
+  .feedback-actions,
+  .feedback-item-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .feedback-actions button {
+    width: 100%;
+  }
+
+  .session-chip {
+    flex-wrap: wrap;
   }
 }
 

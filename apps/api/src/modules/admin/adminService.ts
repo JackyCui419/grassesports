@@ -1,4 +1,5 @@
 import { roomRepository } from "../rooms/roomRepository.js";
+import { feedbackService } from "../feedback/feedbackService.js";
 import { statsRepository } from "../stats/statsRepository.js";
 import { toPublicUser } from "../users/userModel.js";
 import { userRepository } from "../users/userRepository.js";
@@ -50,6 +51,7 @@ export const adminService = {
     const rooms = (await roomRepository.listRooms()).map(toAdminRoomSummary);
 
     return {
+      feedback: await feedbackService.listRecentFeedback(20),
       roomCounts: {
         closed: rooms.filter((room) => room.status === "closed").length,
         ended: rooms.filter((room) => room.status === "ended").length,

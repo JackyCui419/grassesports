@@ -16,6 +16,9 @@ export type StorageConfig = {
   friends: {
     store: "memory" | "mysql";
   };
+  feedback: {
+    store: "memory" | "mysql";
+  };
   redis: TcpDependencyConfig;
   rooms: {
     inviteTtlSeconds: number;
@@ -61,6 +64,9 @@ const toChatStore = (value: string | undefined): StorageConfig["chat"]["store"] 
 const toFriendStore = (value: string | undefined): StorageConfig["friends"]["store"] =>
   value === "mysql" ? "mysql" : "memory";
 
+const toFeedbackStore = (value: string | undefined): StorageConfig["feedback"]["store"] =>
+  value === "mysql" ? "mysql" : "memory";
+
 const toRoomStore = (value: string | undefined): StorageConfig["rooms"]["store"] =>
   value === "redis" ? "redis" : "memory";
 
@@ -84,6 +90,9 @@ export const storageConfig: StorageConfig = {
   },
   friends: {
     store: toFriendStore(process.env.FRIEND_STORE)
+  },
+  feedback: {
+    store: toFeedbackStore(process.env.FEEDBACK_STORE ?? process.env.USER_STORE)
   },
   redis: {
     host: process.env.REDIS_HOST ?? "127.0.0.1",

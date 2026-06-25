@@ -5,6 +5,7 @@ import { adminRoutes } from "./modules/admin/adminRoutes.js";
 import { avatarRoutes } from "./modules/avatars/avatarRoutes.js";
 import { authRoutes } from "./modules/auth/authRoutes.js";
 import { chatRoutes } from "./modules/chat/chatRoutes.js";
+import { feedbackRoutes } from "./modules/feedback/feedbackRoutes.js";
 import { friendRoutes } from "./modules/friends/friendRoutes.js";
 import { gameRoutes } from "./modules/games/gameRoutes.js";
 import { healthRoutes } from "./modules/health/healthRoutes.js";
@@ -33,6 +34,7 @@ export const buildApp = async (config: ServerConfig): Promise<FastifyInstance> =
   await app.register(statsRoutes, { prefix: "/api" });
   await app.register(friendRoutes, { prefix: "/api" });
   await app.register(chatRoutes, { prefix: "/api" });
+  await app.register(feedbackRoutes, { prefix: "/api" });
   await app.register(adminRoutes, { prefix: "/api" });
   await app.register(realtimeRoutes, { prefix: "/api" });
 

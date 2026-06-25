@@ -4,9 +4,9 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 当前版本 | v0.33 |
+| 当前版本 | v0.34 |
 | 最近更新 | 2026-06-25 |
-| 当前工程阶段 | 已完成 Slice 30：上线验收与备份恢复预案 |
+| 当前工程阶段 | 已完成 Slice 31：移动端试用反馈闭环 |
 
 ## 1. 架构目标
 
@@ -97,6 +97,7 @@ MVP 第一个代码切片允许先使用内存存储适配器跑通前后端链�
 | Slice 28：移动网络 WSS 问题定位与临时 IP 通道 | 已完成 | 线上排查发现未备案域名在大陆公网访问 HTTPS / WSS 时出现连接重置；服务器内部 HTTPS 访问稳定，公网 HTTP IP 入口稳定；Caddy 新增 `http://123.207.77.114` 临时入口并反代到 `web:80`，用于未备案期间移动端通过 `ws://` 验证实时对战；公网 HTTP IP `prod:smoke` 已通过。 |
 | Slice 29：备案审核模式入口 | 已完成 | Caddy 将域名入口路由到 `/srv/review` 静态审核页，显示“草地互动演示 / 网站正在建设中”；IP HTTP 入口继续反代 `web:80` 提供完整 MVP；公网域名访问当前被腾讯云 / DNSPod 备案阻断页拦截，服务器内部 Host 路由和 HTTPS 路由已验证审核页可用；IP HTTP `prod:smoke` 已通过。 |
 | Slice 30：上线验收与备份恢复预案 | 已完成 | 新增上线验收、备份恢复和域名模式切换运维文档；`npm run prod:backup` 可在服务器生成包含 MySQL、Redis、生产环境变量和 Compose 状态的备份包；`npm run prod:domain:review` / `npm run prod:domain:app` 可切换备案审核页和完整应用入口。 |
+| Slice 31：移动端试用反馈闭环 | 已完成 | 新增 `feedback` 模块和 `POST /api/feedback`；生产 MySQL 新增 `trial_feedback` 表，开发环境保留内存 fallback；前端新增反馈面板，管理控制台展示最近反馈；生产冒烟覆盖反馈提交和后台可见性。 |
 
 ## 4. 部署形态
 
@@ -242,7 +243,7 @@ server/
 
 | 分组 | 当前实现 | 后续目标 | 覆盖 |
 | --- | --- | --- | --- |
-| durable | 内存 Repository | MySQL | users、friends、games、avatars、stats |
+| durable | 内存 Repository | MySQL | users、friends、games、avatars、stats、trial feedback |
 | volatile | 内存 Store / Hub | Redis / Redis PubSub | sessions、active rooms、chat 24h、RPS match state、chat realtime hub |
 
 当前实现细节：
@@ -253,12 +254,14 @@ server/
 - `FRIEND_STORE=mysql` 时好友申请写入 `friend_requests` 表，已接受好友关系写入 `friendships` 表，`pair_key` 唯一索引用于避免重复好友关系。
 - `STATS_STORE=memory` 为默认值，保持本地开发不依赖 MySQL。
 - `STATS_STORE=mysql` 时房间结算记录写入 `match_records` 表，用户每游戏聚合战绩写入 `user_game_stats` 表。
+- `FEEDBACK_STORE=memory` 为默认值，保持本地开发不依赖 MySQL。
+- `FEEDBACK_STORE=mysql` 时移动端试用反馈写入 `trial_feedback` 表，管理控制台展示最近 20 条反馈。
 - `match_records.room_id` 是唯一结算键，用于避免同一房间因重复事件、多次断线或重放请求导致重复累计胜负。
-- `npm run db:migrate` 会执行 MySQL schema migration，目前包含 `001_users`、`002_friend_requests`、`003_friendships`、`004_match_records` 和 `005_user_game_stats`。
+- `npm run db:migrate` 会执行 MySQL schema migration，目前包含 `001_users`、`002_friend_requests`、`003_friendships`、`004_match_records`、`005_user_game_stats` 和 `006_trial_feedback`。
 - MySQL user 适配器连接失败时短暂熔断并回退内存用户仓储，注册、登录、Profile、好友搜索、聊天摘要和后台概览仍可在本地运行。
 - MySQL friend 适配器连接失败时短暂熔断并回退内存好友仓储，好友申请、接受好友、好友列表和聊天权限校验仍可在本地运行。
 - MySQL stats 适配器连接失败时短暂熔断并回退内存战绩仓储，RPS 结算、个人战绩和后台用户胜率仍可在本地运行。
-- 生产 Compose 中 API 服务默认设置 `USER_STORE=mysql`、`FRIEND_STORE=mysql`、`STATS_STORE=mysql`、`SESSION_STORE=redis`、`CHAT_STORE=redis`、`ROOM_STORE=redis`、`RPS_MATCH_STORE=redis`。
+- 生产 Compose 中 API 服务默认设置 `USER_STORE=mysql`、`FRIEND_STORE=mysql`、`STATS_STORE=mysql`、`FEEDBACK_STORE=mysql`、`SESSION_STORE=redis`、`CHAT_STORE=redis`、`ROOM_STORE=redis`、`RPS_MATCH_STORE=redis`。
 - API 容器启动命令为先执行 `npm run db:migrate:prod -w apps/api`，再执行 `npm run start -w apps/api`。
 - 本地生产试运行地址为 `http://127.0.0.1:8080`；正式域名部署通过 `PRIMARY_DOMAIN`、`CORS_ORIGIN` 和 `SMOKE_BASE_URL` 切换。
 - `npm run prod:smoke` 会穿透 Nginx / Caddy 执行真实 HTTP(S) / WebSocket 冒烟，覆盖注册、创建房、加入房、RPS 出拳结算和战绩读取。

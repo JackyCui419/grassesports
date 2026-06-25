@@ -4,6 +4,7 @@ import AdminConsole from "./components/AdminConsole.vue";
 import AuthPage from "./components/AuthPage.vue";
 import ChatPanel from "./components/ChatPanel.vue";
 import CreateRoomPanel from "./components/CreateRoomPanel.vue";
+import FeedbackPanel from "./components/FeedbackPanel.vue";
 import FriendsPanel from "./components/FriendsPanel.vue";
 import LobbyHero from "./components/LobbyHero.vue";
 import ProfilePanel from "./components/ProfilePanel.vue";
@@ -13,11 +14,13 @@ import { useAdminOverview } from "./composables/useAdminOverview";
 import { useAuthSession } from "./composables/useAuthSession";
 import { useFriendChat } from "./composables/useFriendChat";
 import { useFriends } from "./composables/useFriends";
+import { useFeedback } from "./composables/useFeedback";
 import { useLobbyData } from "./composables/useLobbyData";
 import { useProfile } from "./composables/useProfile";
 import { useRooms } from "./composables/useRooms";
 import { useRpsSocket } from "./composables/useRpsSocket";
 import { useStats } from "./composables/useStats";
+import type { CreateFeedbackInput } from "./types/feedback";
 import type { CreateRoomInput, Game } from "./types/lobby";
 
 const { avatars, enabledGame, errorMessage, games, isLoading, loadLobbyData } = useLobbyData();
@@ -101,9 +104,17 @@ const {
   profileErrorMessage,
   saveProfile
 } = useProfile();
+const {
+  clearFeedbackMessages,
+  feedbackErrorMessage,
+  feedbackSuccessMessage,
+  isSubmittingFeedback,
+  submitFeedback
+} = useFeedback();
 
 const activeView = ref<"admin" | "chat" | "friends" | "lobby" | "profile">("lobby");
 const isCreateRoomOpen = ref(false);
+const isFeedbackOpen = ref(false);
 const pendingInviteFriendId = ref<string | null>(null);
 const selectedChatFriendId = ref<string | null>(null);
 const selectedRoomGame = ref<Game | null>(null);
@@ -128,6 +139,15 @@ const showChat = () => {
 
 const showProfile = () => {
   activeView.value = "profile";
+};
+
+const openFeedback = () => {
+  clearFeedbackMessages();
+  isFeedbackOpen.value = true;
+};
+
+const closeFeedback = () => {
+  isFeedbackOpen.value = false;
 };
 
 const openCreateRoom = (game?: Game | null) => {
@@ -315,6 +335,21 @@ const handleSaveProfile = async (input: { avatarId?: string; nickname?: string }
   }
 };
 
+const handleSubmitFeedback = async (input: CreateFeedbackInput) => {
+  if (!token.value) {
+    return;
+  }
+
+  const feedback = await submitFeedback(token.value, {
+    ...input,
+    pagePath: currentRoom.value ? `room:${currentRoom.value.gameKey}` : activeView.value
+  });
+
+  if (feedback) {
+    await handleRefreshAdmin();
+  }
+};
+
 const handleLogout = () => {
   activeView.value = "lobby";
   selectedChatFriendId.value = null;
@@ -425,6 +460,7 @@ watch(
       </nav>
       <div v-if="currentUser" class="session-chip">
         <span>{{ currentUser.nickname }}</span>
+        <button type="button" class="chip-feedback" @click="openFeedback">反馈</button>
         <button type="button" @click="handleLogout">退出</button>
       </div>
     </header>
@@ -541,6 +577,15 @@ watch(
       :is-submitting="isCreatingRoom"
       @create="handleCreateRoom"
       @close="closeCreateRoom"
+    />
+
+    <FeedbackPanel
+      v-if="isFeedbackOpen"
+      :error-message="feedbackErrorMessage"
+      :is-submitting="isSubmittingFeedback"
+      :success-message="feedbackSuccessMessage"
+      @close="closeFeedback"
+      @submit="handleSubmitFeedback"
     />
   </main>
 </template>

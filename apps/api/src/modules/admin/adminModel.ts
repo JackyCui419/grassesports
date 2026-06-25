@@ -1,4 +1,5 @@
 import type { PublicUser } from "../users/userModel.js";
+import type { TrialFeedbackSummary } from "../feedback/feedbackModel.js";
 import type { GameRoom, RoomStatus, RoomType } from "../rooms/roomModel.js";
 
 export type AdminUserSummary = PublicUser & {
@@ -28,6 +29,7 @@ export type AdminRoomSummary = Pick<
 >;
 
 export type AdminOverview = {
+  feedback: TrialFeedbackSummary[];
   roomCounts: Record<RoomStatus, number>;
   roomTypeCounts: Record<RoomType, number>;
   rooms: AdminRoomSummary[];

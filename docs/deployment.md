@@ -83,6 +83,7 @@ npm run db:migrate:prod -w apps/api
 - `003_friendships`
 - `004_match_records`
 - `005_user_game_stats`
+- `006_trial_feedback`
 
 迁移记录保存在 MySQL `schema_migrations` 表中，重复启动不会重复执行已应用迁移。
 
@@ -144,6 +145,7 @@ SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke
 上线验收清单见：
 
 - `docs/launch-acceptance.md`
+- `docs/mobile-trial-checklist.md`
 
 备份和恢复预案见：
 

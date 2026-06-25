@@ -123,10 +123,28 @@ try {
       authorization: `Bearer ${guest.token}`
     }
   });
+  const feedback = await request("/api/feedback", {
+    body: JSON.stringify({
+      category: "mobile",
+      content: `smoke feedback ${suffix}`,
+      pagePath: "smoke"
+    }),
+    headers: {
+      authorization: `Bearer ${host.token}`
+    },
+    method: "POST"
+  });
+  const adminOverview = await request("/api/admin/overview", {
+    headers: {
+      authorization: `Bearer ${host.token}`
+    }
+  });
+  const feedbackVisible = adminOverview.feedback.some((item) => item.id === feedback.feedback.id);
 
   const result = {
     baseUrl,
     dependenciesOk: dependencies.ok,
+    feedbackVisible,
     guest: guest.user.nickname,
     guestLosses: guestStats.stats[0].losses,
     guestWins: guestStats.stats[0].wins,
@@ -138,7 +156,7 @@ try {
     winnerMatchesHost: finished.finalResult.winnerUserId === host.user.id
   };
 
-  if (!result.healthOk || !result.dependenciesOk || !result.winnerMatchesHost) {
+  if (!result.healthOk || !result.dependenciesOk || !result.feedbackVisible || !result.winnerMatchesHost) {
     throw new Error(`Smoke result failed: ${JSON.stringify(result)}`);
   }
 

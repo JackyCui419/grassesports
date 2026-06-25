@@ -38,6 +38,7 @@ npm run verify
 - `docs/deployment.md`
 - `docs/launch-acceptance.md`
 - `docs/backup-and-restore.md`
+- `docs/mobile-trial-checklist.md`
 
 生产环境变量请从 `.env.production.example` 复制生成 `.env.production`，不要提交真实密钥和密码。
 

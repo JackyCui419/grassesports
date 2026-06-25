@@ -40,6 +40,14 @@ const roomTypeLabel: Record<RoomType, string> = {
   private: "私密",
   public: "公开"
 };
+
+const feedbackCategoryLabel = {
+  bug: "功能问题",
+  chat: "聊天邀请",
+  match: "对战异常",
+  mobile: "手机体验",
+  other: "其他"
+} as const;
 </script>
 
 <template>
@@ -79,6 +87,10 @@ const roomTypeLabel: Record<RoomType, string> = {
       <article>
         <span>公开 / 私密</span>
         <strong>{{ overview?.roomTypeCounts.public ?? 0 }} / {{ overview?.roomTypeCounts.private ?? 0 }}</strong>
+      </article>
+      <article>
+        <span>反馈</span>
+        <strong>{{ overview?.feedback.length ?? 0 }}</strong>
       </article>
     </div>
 
@@ -157,5 +169,28 @@ const roomTypeLabel: Record<RoomType, string> = {
         </div>
       </section>
     </div>
+
+    <section class="admin-panel admin-feedback-panel">
+      <div class="section-heading">
+        <h2>最近反馈</h2>
+        <span>{{ overview?.feedback.length ?? 0 }} 条</span>
+      </div>
+
+      <div v-if="!overview?.feedback.length" class="admin-empty">暂无反馈</div>
+      <div v-else class="feedback-list">
+        <article v-for="item in overview.feedback" :key="item.id" class="feedback-item">
+          <div class="feedback-item-head">
+            <span>{{ feedbackCategoryLabel[item.category] }}</span>
+            <time>{{ formatTime(item.createdAt) }}</time>
+          </div>
+          <p>{{ item.content }}</p>
+          <footer>
+            <b>{{ item.user?.nickname ?? "已删除用户" }}</b>
+            <span>{{ item.pagePath }}</span>
+            <span v-if="item.contact">{{ item.contact }}</span>
+          </footer>
+        </article>
+      </div>
+    </section>
   </section>
 </template>

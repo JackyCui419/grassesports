@@ -5,6 +5,7 @@ import { storageConfig } from "./config/storageConfig.js";
 import { sessionRepository } from "./modules/auth/sessionRepository.js";
 import { chatRepository } from "./modules/chat/chatRepository.js";
 import { chatRealtimeHub } from "./modules/chat/chatRealtimeHub.js";
+import { feedbackRepository } from "./modules/feedback/feedbackRepository.js";
 import { friendRepository } from "./modules/friends/friendRepository.js";
 import { rpsMatchStore } from "./modules/realtime/rpsMatchStore.js";
 import { roomRepository } from "./modules/rooms/roomRepository.js";
@@ -20,6 +21,7 @@ describe("api app", () => {
     await statsRepository.clear();
     await friendRepository.clear();
     await chatRepository.clear();
+    await feedbackRepository.clear();
     chatRealtimeHub.clear();
   });
 
@@ -1396,6 +1398,20 @@ describe("api app", () => {
         bo: 7
       }
     });
+    const feedbackResponse = await app.inject({
+      method: "POST",
+      url: "/api/feedback",
+      headers: {
+        authorization: `Bearer ${hostResponse.json().token}`,
+        "user-agent": "vitest mobile safari"
+      },
+      payload: {
+        category: "mobile",
+        contact: "微信联系",
+        content: "手机流量下完成了一局，但创建房间后想反馈按钮位置。",
+        pagePath: "lobby"
+      }
+    });
 
     const overviewResponse = await app.inject({
       method: "GET",
@@ -1406,8 +1422,25 @@ describe("api app", () => {
     });
 
     expect(createResponse.statusCode).toBe(200);
+    expect(feedbackResponse.statusCode).toBe(200);
+    expect(feedbackResponse.json().feedback).toMatchObject({
+      category: "mobile",
+      content: "手机流量下完成了一局，但创建房间后想反馈按钮位置。",
+      pagePath: "lobby",
+      user: {
+        nickname: "管理房主"
+      }
+    });
     expect(overviewResponse.statusCode).toBe(200);
     expect(overviewResponse.json()).toMatchObject({
+      feedback: [
+        {
+          category: "mobile",
+          user: {
+            nickname: "管理房主"
+          }
+        }
+      ],
       roomCounts: {
         waiting: 1
       },
@@ -1438,6 +1471,58 @@ describe("api app", () => {
     });
     expect(overviewResponse.json().rooms[0]).not.toHaveProperty("roomCode");
     expect(overviewResponse.json().rooms[0]).not.toHaveProperty("inviteToken");
+  });
+
+  it("falls back to memory feedback when mysql feedback store is unreachable", async () => {
+    const originalMysqlPort = storageConfig.mysql.port;
+    const originalFeedbackStore = storageConfig.feedback.store;
+    storageConfig.mysql.port = 1;
+    storageConfig.feedback.store = "mysql";
+
+    try {
+      const app = await buildApp(serverConfig);
+      const registerResponse = await app.inject({
+        method: "POST",
+        url: "/api/auth/register",
+        payload: {
+          nickname: "反馈回退玩家",
+          password: "123456",
+          avatarId: "avatar-01"
+        }
+      });
+      const feedbackResponse = await app.inject({
+        method: "POST",
+        url: "/api/feedback",
+        headers: {
+          authorization: `Bearer ${registerResponse.json().token}`
+        },
+        payload: {
+          category: "bug",
+          content: "创建房间后反馈一次，用于验证 MySQL 不可达时仍然可记录。",
+          pagePath: "lobby"
+        }
+      });
+      const overviewResponse = await app.inject({
+        method: "GET",
+        url: "/api/admin/overview",
+        headers: {
+          authorization: `Bearer ${registerResponse.json().token}`
+        }
+      });
+
+      expect(feedbackResponse.statusCode).toBe(200);
+      expect(overviewResponse.json().feedback[0]).toMatchObject({
+        category: "bug",
+        user: {
+          nickname: "反馈回退玩家"
+        }
+      });
+
+      await app.close();
+    } finally {
+      storageConfig.mysql.port = originalMysqlPort;
+      storageConfig.feedback.store = originalFeedbackStore;
+    }
   });
 
   it("plays a BO1 rock paper scissors match over websocket", async () => {

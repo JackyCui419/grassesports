@@ -54,6 +54,7 @@ services:
       USER_STORE: mysql
       FRIEND_STORE: mysql
       STATS_STORE: mysql
+      FEEDBACK_STORE: mysql
       SESSION_STORE: redis
       CHAT_STORE: redis
       ROOM_STORE: redis
