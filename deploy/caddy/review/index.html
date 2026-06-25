@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>草地互动演示</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172018;
+        --muted: #5f6d63;
+        --paper: #f6f7f1;
+        --line: #cfd8ca;
+        --grass: #5c7c45;
+        --grass-deep: #26351f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background:
+          linear-gradient(115deg, rgba(92, 124, 69, 0.16), transparent 38%),
+          radial-gradient(circle at 78% 18%, rgba(38, 53, 31, 0.12), transparent 32%),
+          var(--paper);
+        color: var(--ink);
+        font-family:
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Noto Sans CJK SC",
+          system-ui,
+          sans-serif;
+      }
+
+      main {
+        width: min(720px, calc(100vw - 40px));
+        padding: 56px 0;
+      }
+
+      .mark {
+        display: inline-grid;
+        grid-template-columns: 26px 1fr;
+        gap: 12px;
+        align-items: center;
+        color: var(--grass-deep);
+        font-size: 14px;
+        letter-spacing: 0.08em;
+      }
+
+      .mark::before {
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--grass);
+        border-radius: 50%;
+        background:
+          linear-gradient(135deg, transparent 42%, var(--grass) 43% 57%, transparent 58%),
+          linear-gradient(45deg, transparent 42%, var(--grass) 43% 57%, transparent 58%);
+        content: "";
+      }
+
+      h1 {
+        margin: 32px 0 18px;
+        font-size: clamp(42px, 9vw, 92px);
+        line-height: 0.96;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      p {
+        max-width: 620px;
+        margin: 0;
+        color: var(--muted);
+        font-size: clamp(17px, 2.4vw, 22px);
+        line-height: 1.85;
+      }
+
+      .status {
+        margin-top: 42px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .status span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .status span::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--grass);
+        content: "";
+      }
+
+      @media (max-width: 560px) {
+        main {
+          padding: 40px 0;
+        }
+
+        .status {
+          display: grid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main aria-labelledby="site-title">
+      <div class="mark">GRASS INTERACTION DEMO</div>
+      <h1 id="site-title">草地互动演示</h1>
+      <p>网站正在建设中。当前页面用于互联网信息服务备案审核期间展示，正式服务将在完成备案与上线检查后开放。</p>
+      <div class="status" aria-label="当前状态">
+        <span>备案审核中</span>
+        <span>内容建设中</span>
+        <span>暂未正式开放</span>
+      </div>
+    </main>
+  </body>
+</html>

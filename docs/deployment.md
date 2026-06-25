@@ -5,7 +5,7 @@
 MVP 生产形态采用单机 Docker Compose：
 
 - `web`：Nginx 托管 Vue PWA 静态文件，并反向代理 `/api` 和 `/api/ws`。
-- `caddy`：对外监听 80 / 443，自动申请 HTTPS 证书，并代理到 `web`。
+- `caddy`：对外监听 80 / 443，自动申请 HTTPS 证书；备案审核期间域名入口展示静态审核页，IP 入口代理到 `web`。
 - `api`：Node.js 单体服务，承载 REST API、WebSocket 和启动前 MySQL migration。
 - `mysql`：保存用户、好友关系、房间结算记录和用户聚合战绩。
 - `redis`：保存 session、聊天 24 小时缓存、活跃房间、房间码和 RPS 实时状态。
@@ -55,6 +55,18 @@ SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke
 ```
 
 该入口只作为临时测试通道，正式公开访问仍建议完成备案，或迁移到非大陆服务器。
+
+备案审核期间，域名入口应保持为静态审核页：
+
+- 页面文件：`deploy/caddy/review/index.html`
+- 域名入口：`grassesports.site` / `www.grassesports.site`
+- 测试入口：`http://123.207.77.114`
+
+当前公网域名在备案通过前可能会被腾讯云 / DNSPod 重定向到备案阻断页；这不代表 Caddy 配置失效。可在服务器内部用 Host 路由验证审核页：
+
+```bash
+curl -H "Host: grassesports.site" http://127.0.0.1/
+```
 
 ## 数据库迁移
 
@@ -111,6 +123,6 @@ SMOKE_BASE_URL=https://games.example.com npm run prod:smoke
 ## 当前限制
 
 - 已接入 Caddy 自动 HTTPS；域名 A 记录必须先指向服务器公网 IP，且服务器安全组必须放行 80 / 443。
-- 当前服务器在中国大陆地域，未备案域名访问 HTTPS / WSS 可能被网络侧重置；短期可使用 HTTP IP 入口测试，长期需要 ICP 备案或迁移到非大陆地域。
+- 当前服务器在中国大陆地域，未备案域名访问 HTTP 可能被 DNSPod 备案阻断页拦截，HTTPS / WSS 可能被网络侧重置；短期可使用 HTTP IP 入口测试，长期需要完成 ICP 备案或迁移到非大陆地域。
 - WebSocket 连接状态仍在 API 进程内，横向多实例需要后续补 Redis Pub/Sub 和连接路由。
 - 聊天消息按 MVP 规则 24 小时过期，不做长期消息归档。
