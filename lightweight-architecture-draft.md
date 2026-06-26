@@ -4,9 +4,9 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 当前版本 | v0.34 |
-| 最近更新 | 2026-06-25 |
-| 当前工程阶段 | 已完成 Slice 31：移动端试用反馈闭环 |
+| 当前版本 | v0.35 |
+| 最近更新 | 2026-06-26 |
+| 当前工程阶段 | 已完成 Slice 32：域名应用模式恢复与拦截确认 |
 
 ## 1. 架构目标
 
@@ -98,6 +98,7 @@ MVP 第一个代码切片允许先使用内存存储适配器跑通前后端链�
 | Slice 29：备案审核模式入口 | 已完成 | Caddy 将域名入口路由到 `/srv/review` 静态审核页，显示“草地互动演示 / 网站正在建设中”；IP HTTP 入口继续反代 `web:80` 提供完整 MVP；公网域名访问当前被腾讯云 / DNSPod 备案阻断页拦截，服务器内部 Host 路由和 HTTPS 路由已验证审核页可用；IP HTTP `prod:smoke` 已通过。 |
 | Slice 30：上线验收与备份恢复预案 | 已完成 | 新增上线验收、备份恢复和域名模式切换运维文档；`npm run prod:backup` 可在服务器生成包含 MySQL、Redis、生产环境变量和 Compose 状态的备份包；`npm run prod:domain:review` / `npm run prod:domain:app` 可切换备案审核页和完整应用入口。 |
 | Slice 31：移动端试用反馈闭环 | 已完成 | 新增 `feedback` 模块和 `POST /api/feedback`；生产 MySQL 新增 `trial_feedback` 表，开发环境保留内存 fallback；前端新增反馈面板，管理控制台展示最近反馈；生产冒烟覆盖反馈提交和后台可见性。 |
+| Slice 32：域名应用模式恢复与拦截确认 | 已完成 | `Caddyfile.app` 已从自动 HTTPS 改为 HTTP-only 应用反代，`set-domain-mode.sh` 在同步配置后会重启 Caddy；远端 Caddy 已切换到 app 模式，IP 入口 `prod:smoke` 通过；公网域名请求仍被腾讯云 / DNSPod 基于 Host 重定向到备案阻断页，说明拦截发生在到达服务器之前。 |
 
 ## 4. 部署形态
 
@@ -265,9 +266,9 @@ server/
 - API 容器启动命令为先执行 `npm run db:migrate:prod -w apps/api`，再执行 `npm run start -w apps/api`。
 - 本地生产试运行地址为 `http://127.0.0.1:8080`；正式域名部署通过 `PRIMARY_DOMAIN`、`CORS_ORIGIN` 和 `SMOKE_BASE_URL` 切换。
 - `npm run prod:smoke` 会穿透 Nginx / Caddy 执行真实 HTTP(S) / WebSocket 冒烟，覆盖注册、创建房、加入房、RPS 出拳结算和战绩读取。
-- 当前公网正式入口设计为 `https://grassesports.site`；备案审核期间，域名入口由 Caddy 路由到静态审核页，完整应用只通过 `http://123.207.77.114` 临时入口访问；服务器路径为 `/opt/grass-mini-games`。
-- 由于服务器位于中国大陆地域，未完成 ICP 备案前域名 HTTP 可能被腾讯云 / DNSPod 跳转到备案阻断页，HTTPS / WSS 可能被网络侧重置；当前保留 `http://123.207.77.114` 作为临时测试入口，移动端实时对战通过该入口使用 `ws://` 连接。
-- `npm run prod:domain:review` 会同步备案审核页并重启 Caddy；`npm run prod:domain:app` 会恢复域名完整应用入口。
+- 当前公网可用入口为 `http://123.207.77.114`；域名 `grassesports.site` 已切回 Caddy app 模式，但腾讯云 / DNSPod 仍会在请求到达服务器前按 Host 重定向到备案阻断页。
+- 由于服务器位于中国大陆地域，未完成入口侧放行前，域名 HTTP 会被腾讯云 / DNSPod 跳转到阻断页，HTTPS / WSS 可能被网络侧重置；当前保留 `http://123.207.77.114` 作为真实测试入口，移动端实时对战通过该入口使用 `ws://` 连接。
+- `npm run prod:domain:review` 会同步备案审核页并重启 Caddy；`npm run prod:domain:app` 会恢复 Caddy 应用入口配置并重启 Caddy。当前 `Caddyfile.app` 明确使用 HTTP-only，避免自动跳转 HTTPS。
 - `npm run prod:backup` 会在 `/opt/grass-mini-games/backups/` 下生成远端备份，包含 MySQL dump、Redis dump、`.env.production` 和 Compose 状态快照。
 - 正式域名入口由 Caddy 承载，Caddy 使用持久卷保存证书和自动续期状态。
 - 服务器为 amd64 架构；从 Apple Silicon 本机传镜像时必须使用 `docker save --platform linux/amd64 ...`，避免远端 `exec format error`。

@@ -5,7 +5,7 @@
 MVP 生产形态采用单机 Docker Compose：
 
 - `web`：Nginx 托管 Vue PWA 静态文件，并反向代理 `/api` 和 `/api/ws`。
-- `caddy`：对外监听 80 / 443，自动申请 HTTPS 证书；备案审核期间域名入口展示静态审核页，IP 入口代理到 `web`。
+- `caddy`：对外监听 80 / 443；当前 app 模式使用 HTTP-only 反代到 `web`，review 模式可展示静态审核页，IP 入口始终代理到 `web`。
 - `api`：Node.js 单体服务，承载 REST API、WebSocket 和启动前 MySQL migration。
 - `mysql`：保存用户、好友关系、房间结算记录和用户聚合战绩。
 - `redis`：保存 session、聊天 24 小时缓存、活跃房间、房间码和 RPS 实时状态。
@@ -62,7 +62,7 @@ SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke
 - 域名入口：`grassesports.site` / `www.grassesports.site`
 - 测试入口：`http://123.207.77.114`
 
-当前公网域名在备案通过前可能会被腾讯云 / DNSPod 重定向到备案阻断页；这不代表 Caddy 配置失效。可在服务器内部用 Host 路由验证审核页：
+当前公网域名可能会被腾讯云 / DNSPod 基于 Host 重定向到备案阻断页；这不代表 Caddy 配置失效。必须在服务器内部验证 Host 路由，避免请求经过公网前置拦截：
 
 ```bash
 curl -H "Host: grassesports.site" http://127.0.0.1/
@@ -128,12 +128,14 @@ SMOKE_BASE_URL=https://games.example.com npm run prod:smoke
 npm run prod:domain:review
 ```
 
-备案通过后切回完整应用入口：
+切回完整应用入口：
 
 ```bash
 npm run prod:domain:app
-SMOKE_BASE_URL=https://grassesports.site npm run prod:smoke
+SMOKE_BASE_URL=http://123.207.77.114 npm run prod:smoke
 ```
+
+当前 `Caddyfile.app` 明确使用 HTTP-only，避免 Caddy 自动将域名跳转到 HTTPS。`scripts/set-domain-mode.sh` 会在同步配置后重启 Caddy，确保新配置生效。若公网域名仍返回 DNSPod `webblock.html`，说明请求在到达服务器之前已被云厂商入口拦截，应继续使用 IP 入口或迁移到非大陆入口。
 
 两套入口模板分别在：
 

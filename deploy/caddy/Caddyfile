@@ -2,13 +2,12 @@
   admin off
 }
 
-http://{$PRIMARY_DOMAIN}, https://{$PRIMARY_DOMAIN} {
+http://{$PRIMARY_DOMAIN} {
   encode gzip
-  root * /srv/review
-  file_server
+  reverse_proxy web:80
 }
 
-http://www.{$PRIMARY_DOMAIN}, https://www.{$PRIMARY_DOMAIN} {
+http://www.{$PRIMARY_DOMAIN} {
   redir http://{$PRIMARY_DOMAIN}{uri} permanent
 }
 

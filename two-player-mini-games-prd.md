@@ -6,9 +6,9 @@
 | --- | --- |
 | 产品名称 | 草地电竞小游戏 |
 | 文档类型 | PRD |
-| 当前版本 | v0.39 |
+| 当前版本 | v0.40 |
 | 创建日期 | 2026-06-22 |
-| 最近更新 | 2026-06-25 |
+| 最近更新 | 2026-06-26 |
 | 目标形态 | Web 优先，后续可扩展为 App / PWA |
 | 负责人 | 待补充 |
 
@@ -1119,7 +1119,7 @@ MVP 阶段只做石头剪刀布，只记录整场胜、负，不记录总平局�
 
 ## 17. 当前实现切片
 
-截至 2026-06-25，已完成到端到端开发 Slice 31：
+截至 2026-06-26，已完成到端到端开发 Slice 32：
 
 | 切片 | 状态 | 覆盖范围 |
 | --- | --- | --- |
@@ -1156,5 +1156,6 @@ MVP 阶段只做石头剪刀布，只记录整场胜、负，不记录总平局�
 | Slice 29：备案审核模式入口 | 已完成 | 备案申请已提交；Caddy 将 `grassesports.site` 和 `www.grassesports.site` 的域名入口切换为“草地互动演示 / 网站正在建设中”静态审核页，避免备案期间暴露完整小游戏和聊天功能；`http://123.207.77.114` 继续反代完整 MVP 应用用于自测；公网域名 HTTP 当前会被腾讯云 / DNSPod 重定向到备案阻断页，服务器内部 Host 路由已验证可返回审核页，IP 入口 `prod:smoke` 已通过 |
 | Slice 30：上线验收与备份恢复预案 | 已完成 | 新增 `docs/launch-acceptance.md` 上线验收清单，覆盖备案期间、备案通过后、核心功能和阻断项；新增 `docs/backup-and-restore.md`，说明 MySQL、Redis、生产环境变量和 Compose 状态的备份 / 恢复方式；新增 `npm run prod:backup` 生产备份脚本，并已在服务器生成备份包；新增 `npm run prod:domain:review` 和 `npm run prod:domain:app`，可在备案审核页和完整应用入口之间切换 |
 | Slice 31：移动端试用反馈闭环 | 已完成 | 新增登录用户反馈入口，支持按手机体验、功能问题、对战异常、聊天邀请和其他分类提交问题；后端新增 `feedback` 模块、`POST /api/feedback`、`006_trial_feedback` MySQL 迁移和内存 fallback；管理控制台新增最近反馈列表；`prod:smoke` 新增反馈提交和后台可见性断言；新增 `docs/mobile-trial-checklist.md` 移动端真机试用清单 |
+| Slice 32：域名应用模式恢复与拦截确认 | 已完成 | 按要求退出 Caddy review 模式，`deploy/caddy/Caddyfile.app` 改为 HTTP-only 应用反代，避免 Caddy 自动 HTTPS 跳转；修复 `npm run prod:domain:app` / `prod:domain:review` 切换后必须重启 Caddy 才能加载新配置；服务器端应用、IP 入口和生产 smoke 正常，公网 `Host: grassesports.site` 请求仍会在到达服务器前被腾讯云 / DNSPod 重定向到 `webblock.html`，因此当前真实可用入口仍为 `http://123.207.77.114` |
 
-当前实现仍不包含聊天历史长期存储、双方确认的完整同房复战状态机、邀请接受状态追踪、Redis Pub/Sub 跨进程广播、多实例 WebSocket 状态同步、自动化定时备份、告警监控、ICP备案完成后的正式 HTTPS/WSS 稳定访问恢复、备案号展示和成体系的用户试用数据分析。这些能力将按后续切片继续实现。
+当前实现仍不包含聊天历史长期存储、双方确认的完整同房复战状态机、邀请接受状态追踪、Redis Pub/Sub 跨进程广播、多实例 WebSocket 状态同步、自动化定时备份、告警监控、正式域名在大陆入口下的稳定访问恢复、备案号展示和成体系的用户试用数据分析。这些能力将按后续切片继续实现。

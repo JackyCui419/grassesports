@@ -43,6 +43,7 @@ ssh -i "$SSH_KEY" -o BatchMode=yes "$SSH_HOST" "
   set -e
   cd '$PROJECT_DIR'
   docker compose --env-file .env.production -f docker-compose.prod.yml up -d caddy
+  docker compose --env-file .env.production -f docker-compose.prod.yml restart caddy
   docker compose --env-file .env.production -f docker-compose.prod.yml ps caddy
 "
 
